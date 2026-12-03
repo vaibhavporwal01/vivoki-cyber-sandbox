@@ -16,16 +16,91 @@ erDiagram
     attempts ||--o| results : produces
     results ||--|{ skill_scores : contains
 
-    candidates { string id PK; string name; string email; datetime created_at }
-    attempts { string id PK; string candidate_id FK; string scenario_id; string scenario_version; string status; datetime started_at; datetime submitted_at; int duration_seconds }
-    actions { int id PK; string attempt_id FK; string type; string target; json payload; datetime client_ts; datetime created_at }
-    evidence_flags { int id PK; string attempt_id FK; string evidence_id; int line_no; string note }
-    triage_decisions { int id PK; string attempt_id FK; string finding_id; string classification; string severity; json linked_evidence; text rationale }
-    containment_selections { int id PK; string attempt_id FK; string action_id; datetime selected_at }
-    compliance_answers { int id PK; string attempt_id FK; string question_id; json answer }
-    message_responses { int id PK; string attempt_id FK; string message_id; string action; string forward_to; text body; int word_count; datetime sent_at }
-    results { int id PK; string attempt_id FK; float overall_score; string level; string rubric_version; bool llm_used; json strengths; json weaknesses; json recommendations; json integrity }
-    skill_scores { int id PK; int result_id FK; string skill_id; float score; float max_score; string level; text feedback; json breakdown }
+    candidates {
+        string id PK
+        string name
+        string email
+        datetime created_at
+    }
+    attempts {
+        string id PK
+        string candidate_id FK
+        string scenario_id
+        string scenario_version
+        string status
+        datetime started_at
+        datetime submitted_at
+        int duration_seconds
+    }
+    actions {
+        int id PK
+        string attempt_id FK
+        string type
+        string target
+        json payload
+        datetime client_ts
+        datetime created_at
+    }
+    evidence_flags {
+        int id PK
+        string attempt_id FK
+        string evidence_id
+        int line_no
+        string note
+    }
+    triage_decisions {
+        int id PK
+        string attempt_id FK
+        string finding_id
+        string classification
+        string severity
+        json linked_evidence
+        text rationale
+    }
+    containment_selections {
+        int id PK
+        string attempt_id FK
+        string action_id
+        datetime selected_at
+    }
+    compliance_answers {
+        int id PK
+        string attempt_id FK
+        string question_id
+        json answer
+    }
+    message_responses {
+        int id PK
+        string attempt_id FK
+        string message_id
+        string action
+        string forward_to
+        text body
+        int word_count
+        datetime sent_at
+    }
+    results {
+        int id PK
+        string attempt_id FK
+        float overall_score
+        string level
+        string rubric_version
+        bool llm_used
+        json strengths
+        json weaknesses
+        json recommendations
+        json integrity
+    }
+    skill_scores {
+        int id PK
+        int result_id FK
+        string skill_id
+        float score
+        float max_score
+        string level
+        text feedback
+        json breakdown
+    }
 ```
 
 ## Two kinds of table

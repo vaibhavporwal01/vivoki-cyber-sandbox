@@ -41,32 +41,42 @@ export default function Landing() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
+    <main className="mx-auto max-w-6xl px-6 py-8">
       <header className="flex items-center justify-between">
         <Brand />
-        <Link href="/rubric" className="text-sm text-ink-300 hover:text-ink-100">How scoring works</Link>
+        <Link href="/rubric" className="btn btn-ghost">How scoring works</Link>
       </header>
 
-      <section className="mt-14 grid gap-10 lg:grid-cols-[1.35fr_1fr]">
-        <div>
-          <span className="chip border-signal-dim text-signal">{s?.pillar ?? "Cybersecurity & Compliance"} · Simulation</span>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight">
-            {s?.title ?? "Loading scenario..."}
-          </h1>
-          <p className="mt-3 text-ink-300">
-            {s ? `${s.company.name}. ${s.company.description}` : ""}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2 text-sm">
-            {s && (
-              <>
-                <span className="chip">Incident {s.incident_id}</span>
-                <span className="chip">Role: {s.role}</span>
-                <span className="chip"><Timer size={12} /> {s.time_limit_minutes} min</span>
-              </>
-            )}
-          </div>
+      <section className="mx-auto mt-14 max-w-3xl text-center">
+        <span className="kicker">{s?.pillar ?? "Cybersecurity & Compliance"} Simulation</span>
+        <h1 className="mt-6 text-5xl leading-[1.1] md:text-6xl">
+          Work a live incident.
+          <br />
+          <span className="accent-italic">Prove real judgment.</span>
+        </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-400">
+          Step into a security operations inbox, review confidential evidence, apply company policy and answer
+          stakeholders. Scored on three skills with a transparent rubric.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
+          {s && (
+            <>
+              <span className="chip">{s.incident_id}</span>
+              <span className="chip">{s.role}</span>
+              <span className="chip"><Timer size={12} /> about {s.time_limit_minutes} min</span>
+              <span className="chip text-ok">3 skills scored</span>
+            </>
+          )}
+        </div>
+      </section>
 
-          <div className="panel mt-8 p-5">
+      <section className="mt-14 grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+        <div>
+          <div className="label-xs">Today&apos;s case</div>
+          <h2 className="mt-2 text-3xl">{s?.title ?? "Loading scenario..."}</h2>
+          <p className="mt-2 text-ink-400">{s ? `${s.company.name}. ${s.company.description}` : ""}</p>
+
+          <div className="panel mt-6 p-6">
             <div className="label-xs">Briefing</div>
             <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-ink-300">
               {s?.briefing.map((b, i) => <li key={i}>{b}</li>)}
@@ -76,8 +86,8 @@ export default function Landing() {
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {MODULES.map(({ icon: Icon, name, text }) => (
               <div key={name} className="panel p-4">
-                <Icon size={18} className="text-signal" />
-                <div className="mt-2 font-medium">{name}</div>
+                <div className="grid h-9 w-9 place-items-center rounded-lg bg-ink-800"><Icon size={17} className="text-signal" /></div>
+                <div className="mt-2 font-semibold">{name}</div>
                 <p className="mt-1 text-sm text-ink-400">{text}</p>
               </div>
             ))}
@@ -86,15 +96,15 @@ export default function Landing() {
 
         <aside className="space-y-5">
           <form onSubmit={start} className="panel p-6">
-            <div className="text-lg font-semibold">Start your shift</div>
+            <div className="font-serif text-2xl font-bold">Start your shift</div>
             <p className="mt-1 text-sm text-ink-400">Your work is saved as you go. Refreshing will not lose progress.</p>
             <label className="mt-5 block text-sm text-ink-300">Full name
               <input required minLength={2} value={name} onChange={(e) => setName(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 outline-none focus:border-signal" />
+                className="mt-1.5 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2.5 outline-none focus:border-signal focus:ring-2 focus:ring-signal/15" />
             </label>
             <label className="mt-3 block text-sm text-ink-300">Email
               <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 outline-none focus:border-signal" />
+                className="mt-1.5 w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2.5 outline-none focus:border-signal focus:ring-2 focus:ring-signal/15" />
             </label>
             <button disabled={busy || !s} className="btn btn-primary mt-5 w-full justify-center py-2.5">
               {busy ? "Opening workspace..." : <>Enter the SOC <ArrowRight size={15} /></>}
@@ -110,7 +120,7 @@ export default function Landing() {
             <ol className="mt-3 space-y-4">
               {s?.skills.map((k, i) => (
                 <li key={k.id} className="flex gap-3">
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink-800 text-xs text-signal">{i + 1}</span>
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy text-xs font-semibold text-white">{i + 1}</span>
                   <div>
                     <div className="font-medium">{k.name}</div>
                     <p className="text-sm text-ink-400">{k.description}</p>

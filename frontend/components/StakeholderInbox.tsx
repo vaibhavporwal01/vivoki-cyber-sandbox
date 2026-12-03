@@ -90,7 +90,7 @@ export function StakeholderInbox(p: Props) {
         ) : (
           <>
             <div className="border-b border-ink-700 p-5">
-              <h3 className="text-lg font-semibold">{msg.subject}</h3>
+              <h3 className="font-serif text-xl font-bold">{msg.subject}</h3>
               <div className="mt-1 text-sm text-ink-400">
                 <span className="text-ink-100">{msg.from_name}</span>, {msg.from_role} &lt;{msg.from_email}&gt;
               </div>

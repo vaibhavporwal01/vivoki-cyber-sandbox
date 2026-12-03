@@ -5,11 +5,11 @@ import { X } from "lucide-react";
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="grid h-8 w-8 place-items-center rounded-lg bg-signal font-bold text-ink-950">V</div>
+      <div className="grid h-8 w-8 place-items-center rounded-lg bg-navy font-serif text-lg font-bold text-white">V</div>
       {!compact && (
         <div className="leading-tight">
-          <div className="font-semibold">Vivoki Sandbox</div>
-          <div className="text-[11px] text-ink-400">Cybersecurity &amp; Compliance</div>
+          <div className="font-serif text-[17px] font-bold text-ink-100">Vivoki</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-signal">Simulation Sandbox</div>
         </div>
       )}
     </div>
@@ -33,10 +33,10 @@ export function Modal({ open, onClose, title, children }: {
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#110045]/30 backdrop-blur-[2px] p-4" onClick={onClose}>
       <div className="panel w-full max-w-lg p-6 animate-slide-in" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold">{title}</h3>
+          <h3 className="font-serif text-xl font-bold">{title}</h3>
           <button onClick={onClose} className="text-ink-400 hover:text-ink-100"><X size={18} /></button>
         </div>
         <div className="mt-4">{children}</div>
@@ -61,8 +61,10 @@ export function ScoreRing({ value, size = 132, stroke = 10, label }: {
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <div className="text-3xl font-semibold tabular-nums">{Math.round(value)}</div>
-          {label && <div className="text-[11px] text-ink-400">{label}</div>}
+          <div className="font-serif font-bold tabular-nums leading-none" style={{ fontSize: Math.round(size * (label ? 0.26 : 0.3)) }}>
+            {Math.round(value)}
+          </div>
+          {label && <div className="mt-1 text-[11px] text-ink-400">{label}</div>}
         </div>
       </div>
     </div>

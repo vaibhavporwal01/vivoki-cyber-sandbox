@@ -183,7 +183,7 @@ function Containment({ scenario, containment, readOnly, onContainment }: Props) 
     onContainment(containment.includes(id) ? containment.filter((x) => x !== id) : [...containment, id]);
   return (
     <div className="panel scroll-thin h-full overflow-y-auto p-5">
-      <h3 className="text-lg font-semibold">Containment &amp; remediation plan</h3>
+      <h3 className="font-serif text-xl font-bold">Containment &amp; remediation plan</h3>
       <p className="mt-1 text-sm text-ink-400">
         Select every action you would authorise in the next few hours. Some options cause harm: choose only what the evidence supports.
       </p>
@@ -211,7 +211,7 @@ function Compliance({ scenario, compliance, readOnly, onCompliance, onOpenEviden
     <div className="panel scroll-thin h-full overflow-y-auto p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-lg font-semibold">Regulatory &amp; policy decisions</h3>
+          <h3 className="font-serif text-xl font-bold">Regulatory &amp; policy decisions</h3>
           <p className="mt-1 text-sm text-ink-400">Apply Finvera policy to the facts of the case. Answers save automatically.</p>
         </div>
         <button onClick={() => onOpenEvidence("E6")} className="btn btn-ghost shrink-0"><FileSearch size={14} /> Open policy</button>

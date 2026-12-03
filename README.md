@@ -10,6 +10,23 @@ An interactive skills-assessment sandbox for Vivoki's **Cybersecurity & Complian
 | **2. Compliance & Regulatory Judgment** | Applies data classification, internal policy and CERT-In / RBI / DPDP obligations to the facts | 7 structured decisions in the Compliance tab |
 | **3. Stakeholder Communication** | Writes the right message, at the right level of detail, for each audience | Replies and routing for 4 inbound messages (CISO, involved employee, support lead, journalist) |
 
+![Evidence Vault](docs/screenshots/02-evidence-vault.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/01-landing.png" alt="Landing page"><br><sub><b>Landing</b> · briefing, skills and start form</sub></td>
+    <td width="50%"><img src="docs/screenshots/03-triage-alerts.png" alt="Alert queue"><br><sub><b>Triage: alert queue</b> · classify, size, link evidence</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/04-containment.png" alt="Containment plan"><br><sub><b>Triage: containment</b> · 14 actions, 6 harmful</sub></td>
+    <td><img src="docs/screenshots/05-compliance.png" alt="Compliance decisions"><br><sub><b>Triage: compliance</b> · policy and regulator calls</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/06-stakeholder-inbox.png" alt="Stakeholder inbox"><br><sub><b>Stakeholder Inbox</b> · reply or route, paste disabled</sub></td>
+    <td><img src="docs/screenshots/07-summary.png" alt="Project summary"><br><sub><b>Project Summary</b> · per-skill scores and feedback</sub></td>
+  </tr>
+</table>
+
 ---
 
 ## Workspace
@@ -27,27 +44,66 @@ Integrity controls follow Vivoki's assessments: paste is disabled in reply boxes
 
 ## Architecture
 
-```
-┌──────────────────────── Next.js 15 (App Router, TypeScript, Tailwind v4) ───────────────────────┐
-│  /                    landing + start form                                                       │
-│  /sandbox/[id]        Workspace ─┬─ EvidenceVault ─ TriageWorkspace ─ StakeholderInbox ─ Submit  │
-│                                  └─ Telemetry (batched events, visibility tracking)              │
-│  /sandbox/[id]/summary  results     /rubric  public scoring rubric                               │
-└───────────────────────────────────────────┬──────────────────────────────────────────────────────┘
-                                            │ JSON / REST (optimistic UI, every change persisted)
-┌───────────────────────────────────────────▼──────────────────────────────────────────────────────┐
-│ FastAPI                                                                                          │
-│  routers/  scenario.py (content, public rubric) · attempts.py (state, actions, submit, result)   │
-│  schemas.py  Pydantic validation (types, lengths, enums, e-mail)                                 │
-│  services.py business rules + validation against scenario ids, append-only action log            │
-│  scenario/  scenario.json (content, safe for client) · rubric.json (answer key, server only)     │
-│             loader.py validates both files and cross-checks them at startup                      │
-│  scoring/   engine.py (pure, rule-based) · text_rules.py (phrase-group matching) · llm.py (opt.)  │
-│  models.py  SQLAlchemy 2.0 ORM ── SQLite (default) or PostgreSQL via DATABASE_URL                │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    subgraph FE["Frontend · Next.js 15 (TypeScript, Tailwind)"]
+        L["Landing<br/>/"]
+        W["Workspace<br/>/sandbox/[id]"]
+        S["Summary<br/>/sandbox/[id]/summary"]
+        R["Rubric<br/>/rubric"]
+        T["Telemetry<br/>batched events"]
+    end
+
+    subgraph BE["Backend · FastAPI"]
+        RT["Routers<br/>scenario · attempts"]
+        V["Pydantic schemas<br/>validation"]
+        SV["Services<br/>business rules"]
+        SE["Scoring engine<br/>rule-based"]
+        LLM["LLM assist<br/>optional, capped 30%"]
+        SC[("scenario.json<br/>rubric.json")]
+    end
+
+    DB[("SQLite / PostgreSQL<br/>via SQLAlchemy")]
+
+    L & W & S & R -->|REST / JSON| RT
+    T -->|POST /events| RT
+    RT --> V --> SV
+    SV --> DB
+    SV -->|on submit| SE
+    SE --> SC
+    SE -.->|if GROQ_API_KEY| LLM
 ```
 
-Design decisions:
+**Request flow for one candidate action** (for example, classifying an alert):
+
+```mermaid
+sequenceDiagram
+    participant U as Candidate
+    participant UI as Next.js workspace
+    participant API as FastAPI
+    participant DB as Database
+    U->>UI: Marks F1 as True positive / Critical
+    UI->>UI: Optimistic update (instant feedback)
+    UI->>API: PUT /api/attempts/{id}/triage/F1
+    API->>API: Pydantic + scenario validation
+    API->>DB: Upsert triage_decisions row
+    API->>DB: Append to actions log
+    API-->>UI: 200 OK, "Saved"
+    Note over U,DB: On Submit, the engine reads all state tables,<br/>scores 3 skills and stores results + skill_scores
+```
+
+| Layer | Folder | Responsibility |
+|---|---|---|
+| UI | `frontend/app`, `frontend/components` | Pages and the four workspace modules |
+| API client | `frontend/lib/api.ts`, `telemetry.ts` | Typed fetch calls; batched event logging |
+| Routes | `backend/app/routers` | HTTP endpoints only, no logic |
+| Validation | `backend/app/schemas.py` | Types, lengths, enums, e-mail format |
+| Business rules | `backend/app/services.py` | ID checks against the scenario, upserts, action log, submit |
+| Scoring | `backend/app/scoring` | Pure rule engine, phrase matching, optional LLM |
+| Content | `backend/app/scenario` | Scenario and answer key as JSON, validated at startup |
+| Data | `backend/app/models.py` | SQLAlchemy ORM models |
+
+### Design decisions
 
 - **Content as data.** The scenario and the rubric are JSON files. A new scenario for another pillar means new JSON, not new code. `loader.py` fails fast if the rubric references a line, finding or option that doesn't exist.
 - **Answer key never reaches the browser.** `/api/scenario` serves content only. `/api/rubric` serves components and weights with the answers removed. A test enforces both.

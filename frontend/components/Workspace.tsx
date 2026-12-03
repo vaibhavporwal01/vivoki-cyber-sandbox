@@ -79,7 +79,12 @@ export function Workspace({ attemptId }: { attemptId: string }) {
   const unread = arrived.filter((m) => !readMsgs.has(m.id)).length;
 
   useEffect(() => {
-    if (arrivedRef.current >= 0 && arrived.length > arrivedRef.current) {
+    if (!scenario || !st) return; // start counting only once data is loaded
+    if (arrivedRef.current < 0) {
+      arrivedRef.current = arrived.length; // messages already here on load: no popup
+      return;
+    }
+    if (arrived.length > arrivedRef.current) {
       const m = arrived[arrived.length - 1];
       setToast(`New message from ${m.from_name}: ${m.subject}`);
       setTimeout(() => setToast(null), 5000);
@@ -198,20 +203,24 @@ export function Workspace({ attemptId }: { attemptId: string }) {
   ];
 
   return (
-    <div className="grid h-screen grid-rows-[56px_1fr] overflow-hidden">
+    <div className="grid h-screen grid-rows-[64px_1fr] overflow-hidden">
       {/* Top bar */}
-      <header className="flex items-center gap-4 border-b border-ink-700 bg-ink-900 px-4">
+      <header className="flex items-center gap-4 border-b border-ink-700 bg-ink-900 px-5">
         <Brand compact />
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium">{scenario.incident_id} · {scenario.title}</div>
-          <div className="text-[11px] text-ink-400">{scenario.role} · {st.candidate_name}</div>
+          <div className="flex items-center gap-1.5 text-[12px] text-ink-400">
+            <span>Simulations</span><span>/</span><span>Cybersecurity &amp; Compliance</span><span>/</span>
+            <span className="font-semibold text-ink-100">{scenario.incident_id}</span>
+            <span className="ml-1 rounded bg-[#e6f6ee] px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-ok">Live</span>
+          </div>
+          <div className="truncate font-serif text-[15px] font-bold">{scenario.title}</div>
         </div>
         <div className="ml-auto flex items-center gap-4">
-          <span className="flex items-center gap-1.5 text-xs text-ink-400">
+          <span className="hidden items-center gap-1.5 text-xs text-ink-400 md:flex">{st.candidate_name} ·
             {saving > 0 ? <><CloudUpload size={14} /> Saving</> : <><CloudCheck size={14} className="text-ok" /> Saved</>}
           </span>
           <span className={`flex items-center gap-1.5 rounded-lg border px-3 py-1 font-mono text-sm tabular-nums ${
-            remaining < 300 ? "border-crit/50 text-crit" : "border-ink-700 text-ink-100"}`}>
+            remaining < 300 ? "border-crit/50 bg-crit/5 text-crit" : "border-ink-700 bg-ink-850 text-ink-100"}`}>
             <Clock size={14} /> {fmt(remaining)}
           </span>
         </div>
@@ -219,13 +228,14 @@ export function Workspace({ attemptId }: { attemptId: string }) {
 
       <div className="grid min-h-0 grid-cols-[248px_1fr]">
         {/* Sidebar */}
-        <nav className="flex flex-col border-r border-ink-700 bg-ink-900 p-3">
+        <nav className="theme-dark flex flex-col bg-ink-950 p-3">
+          <div className="px-3 pb-3 pt-2 label-xs">Workspace</div>
           <ul className="space-y-1">
             {NAV.map(({ id, label, icon: Icon, badge }) => (
               <li key={id}>
                 <button onClick={() => go(id)}
                   className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition ${
-                    panel === id ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-850 hover:text-ink-100"}`}>
+                    panel === id ? "bg-ink-800 text-ink-100 ring-1 ring-ink-600" : "text-ink-400 hover:bg-ink-850 hover:text-ink-100"}`}>
                   <Icon size={16} className={`shrink-0 ${panel === id ? "text-signal" : ""}`} />
                   <span className="whitespace-nowrap">{label}</span>
                   {badge !== undefined && (
@@ -256,7 +266,7 @@ export function Workspace({ attemptId }: { attemptId: string }) {
         </nav>
 
         {/* Main */}
-        <main className="min-h-0 overflow-hidden bg-ink-950 p-4">
+        <main className="min-h-0 overflow-hidden bg-ink-950 p-5">
           {panel === "vault" && (
             <EvidenceVault evidence={scenario.evidence} opened={opened} flags={flags} readOnly={false}
               selected={selectedEv} onSelect={openEvidence} onToggleFlag={toggleFlag} />
@@ -280,7 +290,7 @@ export function Workspace({ attemptId }: { attemptId: string }) {
           )}
           {panel === "submit" && (
             <div className="panel mx-auto max-w-2xl p-6">
-              <h2 className="text-xl font-semibold">Submit your investigation</h2>
+              <h2 className="text-2xl">Submit your investigation</h2>
               <p className="mt-1 text-sm text-ink-400">
                 Submission is final. Scores are computed from your saved decisions using the published rubric.
               </p>
@@ -309,7 +319,7 @@ export function Workspace({ attemptId }: { attemptId: string }) {
       </div>
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-40 flex max-w-sm items-start gap-2.5 rounded-lg border border-ink-600 bg-ink-800 px-4 py-3 text-sm shadow-xl animate-slide-in">
+        <div className="fixed bottom-5 right-5 z-40 flex max-w-sm items-start gap-2.5 rounded-lg border border-ink-700 bg-ink-900 px-4 py-3 text-sm shadow-[0_8px_30px_rgba(17,0,69,0.12)] animate-slide-in">
           <Bell size={15} className="mt-0.5 shrink-0 text-signal" />
           <button className="text-left" onClick={() => { if (toast.startsWith("New message")) go("inbox"); setToast(null); }}>{toast}</button>
         </div>
