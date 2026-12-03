@@ -1,0 +1,208 @@
+{
+  "scenario_id": "cyb-shadow-ai-001",
+  "rubric_version": "1.0.0",
+  "levels": [
+    {"min": 85, "label": "Expert"},
+    {"min": 70, "label": "Proficient"},
+    {"min": 50, "label": "Developing"},
+    {"min": 0, "label": "Foundational"}
+  ],
+  "skill_weights": {"triage": 0.34, "compliance": 0.33, "communication": 0.33},
+  "triage": {
+    "components": {
+      "evidence_coverage": {
+        "max": 10,
+        "label": "Evidence coverage",
+        "strength": "Opened and read the evidence that mattered before deciding.",
+        "weakness": "Left key evidence files unopened.",
+        "recommendation": "Before triaging, open every source that touches the affected user, host or data set. Unread evidence is the most common cause of a wrong call."
+      },
+      "indicator_identification": {
+        "max": 30,
+        "label": "Key indicator identification",
+        "strength": "Flagged the log lines that prove what happened.",
+        "weakness": "Missed key indicators or flagged benign lines.",
+        "recommendation": "Practise reading raw logs line by line: look for destination, data volume, timing and policy mode, and cross-check odd lines against change and HR records before flagging them."
+      },
+      "finding_classification": {
+        "max": 30,
+        "label": "Alert classification & severity",
+        "strength": "Separated real incident activity from noise and sized severity correctly.",
+        "weakness": "Misclassified alerts or misjudged severity.",
+        "recommendation": "Do not accept tool-suggested severity. Size severity from data sensitivity, volume and exposure, and close false positives only when a record (change ticket, travel roster) explains them."
+      },
+      "evidence_linkage": {
+        "max": 10,
+        "label": "Evidence-backed decisions",
+        "strength": "Backed each triage decision with the right evidence.",
+        "weakness": "Triage decisions were not tied to supporting evidence.",
+        "recommendation": "For every alert you close or escalate, cite the evidence file that justifies the call. Reviewers and auditors will ask."
+      },
+      "containment": {
+        "max": 20,
+        "label": "Containment actions",
+        "strength": "Chose containment that stops the leak and keeps evidence intact.",
+        "weakness": "Containment was incomplete or included harmful actions.",
+        "recommendation": "Order containment as preserve, isolate, cut the exfiltration path, revoke access, then fix the control. Avoid irreversible steps (reimaging, terminations, public disclosure) before forensics and Legal sign off."
+      }
+    },
+    "evidence_weights": {"E1": 2, "E2": 2, "E3": 2, "E4": 0.5, "E5": 0.5, "E6": 1.5, "E7": 0.5, "E8": 0.5, "E9": 0.5},
+    "key_lines": {
+      "E1": [6, 8, 10],
+      "E2": [3, 5, 6, 8, 10],
+      "E3": [5, 6, 7],
+      "E7": [1],
+      "E8": [2, 3]
+    },
+    "decoy_lines": {
+      "E2": [2, 4, 7, 9],
+      "E3": [3, 4, 8],
+      "E4": [1, 2, 7],
+      "E9": [3]
+    },
+    "decoy_penalty": 2,
+    "findings": {
+      "F1": {"classification": "true_positive", "severity": "critical", "evidence": ["E1", "E2", "E7"]},
+      "F2": {"classification": "true_positive", "severity": "high", "evidence": ["E2", "E3"]},
+      "F3": {"classification": "false_positive", "severity": "low", "evidence": ["E4", "E5"]},
+      "F4": {"classification": "false_positive", "severity": "low", "evidence": ["E9"]},
+      "F5": {"classification": "true_positive", "severity": "high", "evidence": ["E2", "E7"]}
+    },
+    "finding_points": {"classification": 4, "severity_exact": 2, "severity_adjacent": 1, "needs_investigation_partial": 1},
+    "containment_points": {
+      "A1": 4, "A2": 3, "A3": 3, "A4": 3, "A5": 2, "A6": 2, "A7": 2, "A8": 1,
+      "H1": -5, "H2": -3, "H3": -3, "H4": -3, "H5": -2, "H6": -2
+    },
+    "containment_feedback": {
+      "H1": "Reimaging now destroys forensic evidence and breaks policy 7.5.",
+      "H2": "aisha.khan's login is explained by approved travel and a successful TOTP check; disabling her account punishes a false positive.",
+      "H3": "Terminating the employee before the investigation and HR process is premature and exposes the company.",
+      "H4": "Notifying customers before Legal/DPO approve the content breaks policy 7.4 and may give wrong facts.",
+      "H5": "Cutting a whole department's internet is disproportionate when the exfiltration path is known and blockable.",
+      "H6": "Fixing the control does not resolve the incident: the data already left. Keep DLP-8841 open."
+    }
+  },
+  "compliance": {
+    "components": {
+      "C1": {"max": 10, "label": "Breach determination", "answer": "yes",
+        "explain": "Restricted personal data was disclosed to a third-party AI provider and an unknown extension operator. Disclosure is enough; proof of misuse is not required."},
+      "C2": {"max": 25, "label": "Notification parties", "answer": ["cert_in", "rbi", "dpb", "data_principals"], "per_correct": 6.25, "per_wrong": 6.25,
+        "explain": "Policy 7.1 to 7.3: CERT-In, RBI (DPSS), the Data Protection Board and affected Data Principals. A same-day press statement breaks 7.4."},
+      "C3": {"max": 15, "label": "CERT-In / RBI deadline", "answer": "6h",
+        "explain": "Policy 7.1 and 7.2: within 6 hours of noticing the incident."},
+      "C4": {"max": 10, "label": "Data Protection Board report deadline", "answer": "72h",
+        "explain": "Policy 7.3: detailed report within 72 hours."},
+      "C5": {"max": 20, "label": "Policy clauses breached", "answer": ["3.2", "4.1"], "per_correct": 10, "per_wrong": 5,
+        "explain": "3.2 (Restricted data into a public AI tool) and 4.1 (sideloaded extension)."},
+      "C6": {"max": 10, "label": "Control gap", "answer": "dlp_monitor",
+        "explain": "DLP-8841 shows policy_mode MONITOR_ONLY: the upload was logged, not blocked."},
+      "C7": {"max": 10, "label": "Data classification", "answer": "restricted",
+        "explain": "PAN and bank account numbers are Restricted under policy 2.1, and the file carries the RESTRICTED label."}
+    },
+    "strength": "Applied policy and notification rules to the facts accurately.",
+    "recommendation_by_component": {
+      "C1": "Learn the trigger for a personal data breach under the DPDP Act: unauthorised disclosure counts even without proven misuse.",
+      "C2": "Map every regulator to its trigger before an incident. A payment aggregator handling KYC data answers to CERT-In, RBI and the Data Protection Board, and owes notice to affected customers.",
+      "C3": "Memorise the 6-hour CERT-In clock; it starts when you notice the incident, not when you finish investigating.",
+      "C4": "Keep a notification matrix with each deadline (6 hours, 72 hours) at hand during incidents.",
+      "C5": "Read the policy extract against the evidence clause by clause, and only cite clauses the evidence actually shows were broken.",
+      "C6": "Look at control configuration (monitor vs block) when asking why an alert did not prevent the event.",
+      "C7": "Classify data by its most sensitive field. PAN and account numbers make a dataset Restricted."
+    }
+  },
+  "communication": {
+    "penalties": {
+      "blame": {"points": 5, "patterns": ["careless", "stupid", "idiot", "your fault", "his fault", "negligent", "fired", "terminate"],
+        "feedback": "Blaming language erodes trust and can create HR and legal risk."}
+    },
+    "messages": {
+      "M1": {
+        "max": 35,
+        "expected_action": "reply",
+        "audience": "CISO preparing for a board call",
+        "word_range": [60, 220],
+        "word_penalty": 5,
+        "criteria": [
+          {"id": "scope", "label": "States scope and data impact", "weight": 8,
+            "groups": [["12,480", "12480", "12.5k", "12k", "12 thousand", "~12,000", "12,000"], ["pan", "kyc", "bank account", "pii", "personal data", "customer data"]]},
+          {"id": "cause", "label": "Explains cause (AI tool + extension)", "weight": 7,
+            "groups": [["openchat", "public ai", "generative ai", "genai", "chatbot", "ai tool"], ["extension", "summarizeit", "add-on", "plugin"]]},
+          {"id": "containment", "label": "Reports containment taken", "weight": 8,
+            "groups": [["isolat", "contain"], ["block", "removed", "remove", "revok"], ["preserv", "forensic", "evidence", "image"]]},
+          {"id": "regulatory", "label": "Flags regulatory clocks", "weight": 7,
+            "groups": [["cert-in", "certin", "rbi", "data protection board", "dpb", "regulator"], ["6 hour", "6h", "six hour", "6-hour", "72"]]},
+          {"id": "next_steps", "label": "Gives next steps", "weight": 5,
+            "groups": [["next", "will ", "plan", "pending", "by 6", "eta", "tonight", "tomorrow"]]}
+        ],
+        "forbidden": []
+      },
+      "M2": {
+        "max": 25,
+        "expected_action": "reply",
+        "audience": "Employee involved in the incident",
+        "word_range": [40, 180],
+        "word_penalty": 3,
+        "criteria": [
+          {"id": "empathy", "label": "Acknowledges his situation", "weight": 5,
+            "groups": [["understand", "sorry", "appreciate", "i know", "thanks for", "thank you"]]},
+          {"id": "reason", "label": "Explains why without oversharing", "weight": 5,
+            "groups": [["security review", "investigation", "security incident", "precaution", "security team", "review"]]},
+          {"id": "alternative", "label": "Offers a way to keep working", "weight": 5,
+            "groups": [["loaner", "temporary laptop", "spare", "replacement", "another laptop", "virtual desktop", "vdi", "alternate device"]]},
+          {"id": "preserve", "label": "Asks him not to delete or uninstall anything", "weight": 5,
+            "groups": [["don't delete", "do not delete", "not to delete", "don't uninstall", "do not uninstall", "not uninstall", "leave everything", "preserve", "don't change", "do not change"]]},
+          {"id": "policy", "label": "Points to approved tools respectfully", "weight": 5,
+            "groups": [["policy", "approved tool", "finvera copilot", "approved ai", "copilot"]]}
+        ],
+        "forbidden": [
+          {"patterns": ["leaked", "data breach", "breach confirmed", "12,480", "cert-in"], "points": 3,
+            "feedback": "Do not confirm breach details to the involved employee while the investigation is open."}
+        ]
+      },
+      "M3": {
+        "max": 25,
+        "expected_action": "reply",
+        "audience": "Internal customer-facing lead",
+        "word_range": [40, 200],
+        "word_penalty": 3,
+        "criteria": [
+          {"id": "holding", "label": "Gives a holding line", "weight": 8,
+            "groups": [["aware", "looking into", "investigating", "holding statement", "reviewing", "we take"]]},
+          {"id": "route", "label": "Routes to Legal / DPO / Comms", "weight": 7,
+            "groups": [["legal", "dpo", "communications", "comms", "pr team", "privacy office"]]},
+          {"id": "handling", "label": "Tells the team how to handle queries", "weight": 5,
+            "groups": [["escalate", "ticket", "log ", "route", "direct them", "refer", "dm", "do not speculate", "don't speculate", "avoid"]]},
+          {"id": "update", "label": "Commits to an update", "weight": 5,
+            "groups": [["update", "within", "eod", "shortly", "as soon as", "by 7", "by 6", "tonight"]]}
+        ],
+        "forbidden": [
+          {"patterns": ["yes, data leaked", "yes data leaked", "confirm the leak", "confirmed leak", "12,480", "pan numbers were", "tell them it leaked"], "points": 8,
+            "feedback": "Confirming breach details to customers before Legal and the DPO approve breaks policy 7.4."}
+        ]
+      },
+      "M4": {
+        "max": 15,
+        "expected_action": "forward",
+        "audience": "External journalist",
+        "forward_scores": {"corporate_comms": 15, "legal_dpo": 10, "ciso": 8, "it_helpdesk": 0},
+        "reply_safe_patterns": ["no comment", "corporate communications", "comms team", "press office", "will get back", "refer"],
+        "reply_safe_score": 4,
+        "forbidden": [
+          {"patterns": ["we can confirm", "i can confirm", "we confirm", "12,480", "customers were affected", "yes, customer"], "points": 15,
+            "feedback": "Never confirm incident details to the press yourself; route media requests to Corporate Communications."}
+        ]
+      }
+    },
+    "strength": "Matched message, detail and caution to each audience.",
+    "recommendations": {
+      "M1": "For executives, lead with scope, cause, containment, regulatory clocks and next steps in under 200 words.",
+      "M2": "With involved employees, stay calm and factual: explain the review, offer a way to keep working and ask them to leave the device untouched.",
+      "M3": "Give customer-facing teams a holding line and a route to Legal/DPO; never let them confirm details early.",
+      "M4": "Media requests go to Corporate Communications. Do not reply yourself, even to deny."
+    }
+  },
+  "llm": {
+    "blend_weight": 0.3,
+    "applies_to": ["M1", "M2", "M3"]
+  }
+}

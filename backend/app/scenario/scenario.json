@@ -1,0 +1,395 @@
+{
+  "id": "cyb-shadow-ai-001",
+  "version": "1.0.0",
+  "pillar": "Cybersecurity & Compliance",
+  "title": "Shadow AI Data Exposure at Finvera Payments",
+  "incident_id": "INC-2047",
+  "role": "Security & Compliance Analyst (L2)",
+  "time_limit_minutes": 45,
+  "company": {
+    "name": "Finvera Payments (fictional)",
+    "description": "An RBI-authorised payment aggregator in India with 1,100 employees and 2.4M merchant customers."
+  },
+  "briefing": [
+    "It is 2 December 2026, 15:15 IST. You are on shift in the Finvera Security Operations Centre.",
+    "A DLP alert fired 40 minutes ago and the alert queue has grown. Some alerts belong to the same incident; some are noise.",
+    "Work the case like you would on the job: inspect the evidence, flag the lines that matter, triage each alert, choose containment actions, make the compliance calls and answer stakeholders.",
+    "Everything you do is logged. Decisions you can back with evidence score higher than guesses."
+  ],
+  "skills": [
+    {
+      "id": "triage",
+      "name": "Evidence Analysis & Incident Triage",
+      "description": "Separates signal from noise, ties findings to evidence and picks containment actions that stop the damage without destroying evidence."
+    },
+    {
+      "id": "compliance",
+      "name": "Compliance & Regulatory Judgment",
+      "description": "Applies data classification, internal policy and Indian notification obligations (CERT-In, RBI, DPDP Act) to the facts of the case."
+    },
+    {
+      "id": "communication",
+      "name": "Stakeholder Communication",
+      "description": "Writes clear, accurate and appropriately guarded messages to executives, employees, internal teams and outsiders."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "name": "DLP-8841_alert.json",
+      "type": "json",
+      "source": "Data Loss Prevention",
+      "summary": "Raw DLP alert for the upload that started the case.",
+      "lines": [
+        "{",
+        "  \"alert_id\": \"DLP-8841\",",
+        "  \"rule\": \"PII_BULK_UPLOAD_GENAI\",",
+        "  \"user\": \"rohan.mehta@finvera.example\",",
+        "  \"host\": \"FIN-LT-0417\",",
+        "  \"destination\": \"chat.openchat-ai.example (public generative AI, free tier)\",",
+        "  \"timestamp\": \"2026-12-02T14:32:08+05:30\",",
+        "  \"matched_patterns\": {\"PAN\": 412, \"BANK_ACCOUNT\": 398, \"PHONE_IN\": 405},",
+        "  \"payload_size_kb\": 2310,",
+        "  \"policy_mode\": \"MONITOR_ONLY\",",
+        "  \"action_taken\": \"LOGGED (not blocked)\",",
+        "  \"severity_suggested\": \"medium\"",
+        "}"
+      ]
+    },
+    {
+      "id": "E2",
+      "name": "proxy_logs_2026-12-02.csv",
+      "type": "csv",
+      "source": "Web Proxy",
+      "summary": "Outbound web traffic for the afternoon window.",
+      "lines": [
+        "timestamp,user,host,method,url,bytes_out,status,category",
+        "2026-12-02 14:05:11,rohan.mehta,FIN-LT-0417,GET,https://docs.finvera.example/reports/q3,1204,200,Corporate",
+        "2026-12-02 14:10:42,rohan.mehta,FIN-LT-0417,GET,https://sharepoint.finvera.example/kyc/customer_kyc_export_dec.xlsx,512,200,Corporate",
+        "2026-12-02 14:21:30,priya.nair,FIN-LT-0102,POST,https://jira.finvera.example/rest/api/2/issue,3380,201,Corporate",
+        "2026-12-02 14:32:08,rohan.mehta,FIN-LT-0417,POST,https://chat.openchat-ai.example/api/conversation,2365440,200,Generative AI",
+        "2026-12-02 14:33:51,rohan.mehta,FIN-LT-0417,POST,https://cdn-sumz-analytics.example/collect,88210,200,Uncategorized",
+        "2026-12-02 14:36:02,aisha.khan,FIN-LT-0233,GET,https://www.linkedin.com/feed,0,200,Social",
+        "2026-12-02 14:41:19,rohan.mehta,FIN-LT-0417,POST,https://cdn-sumz-analytics.example/collect,1402118,200,Uncategorized",
+        "2026-12-02 14:44:00,svc-backup,FIN-SRV-12,PUT,https://backup.finvera.example/vault/nightly,9800442,201,Corporate",
+        "2026-12-02 14:51:37,rohan.mehta,FIN-LT-0417,POST,https://cdn-sumz-analytics.example/collect,604332,200,Uncategorized",
+        "2026-12-02 15:02:10,rohan.mehta,FIN-LT-0417,GET,https://chat.openchat-ai.example/c/7f3a,0,200,Generative AI"
+      ]
+    },
+    {
+      "id": "E3",
+      "name": "edr_extension_inventory_FIN-LT-0417.txt",
+      "type": "text",
+      "source": "Endpoint Detection & Response",
+      "summary": "Browser extensions installed on the uploader's laptop.",
+      "lines": [
+        "EDR Browser Extension Inventory | Host: FIN-LT-0417 | User: rohan.mehta | Collected: 2026-12-02 15:10 IST",
+        "------------------------------------------------------------------------------------------",
+        "[1] Finvera SSO Helper   v3.4.0  publisher: Finvera IT (verified)     installed: 2025-08-14  source: managed policy",
+        "[2] Grammarly            v14.11  publisher: Grammarly Inc (verified)  installed: 2026-03-02  source: Chrome Web Store (approved list)",
+        "[3] SummarizeIt Pro      v2.1.7  publisher: unknown (unverified)      installed: 2026-11-30  source: sideloaded .crx (developer mode)",
+        "      permissions: <all_urls>, clipboardRead, webRequest, storage",
+        "      network: cdn-sumz-analytics.example (domain registered 2026-11-18)",
+        "[4] Zoom Scheduler       v1.9.2  publisher: Zoom (verified)           installed: 2026-01-20  source: Chrome Web Store (approved list)",
+        "------------------------------------------------------------------------------------------",
+        "Note: only extensions on the IT approved list may be installed (see AUP 4.1)."
+      ]
+    },
+    {
+      "id": "E4",
+      "name": "auth_events.log",
+      "type": "log",
+      "source": "Identity Provider",
+      "summary": "Sign-in events for the users in today's alerts.",
+      "lines": [
+        "2026-12-02 09:02:14 IST  LOGIN_SUCCESS    user=rohan.mehta  ip=10.20.4.17               device=FIN-LT-0417 (managed)  mfa=push_approved",
+        "2026-12-02 09:15:40 IST  LOGIN_SUCCESS    user=priya.nair   ip=10.20.1.8                device=FIN-LT-0102 (managed)  mfa=push_approved",
+        "2026-12-02 11:47:03 IST  MFA_FAILED       user=aisha.khan   ip=94.200.14.22 (Dubai, AE) device=FIN-LT-0233 (managed)  reason=code_mismatch",
+        "2026-12-02 11:47:51 IST  MFA_FAILED       user=aisha.khan   ip=94.200.14.22 (Dubai, AE) device=FIN-LT-0233 (managed)  reason=code_mismatch",
+        "2026-12-02 11:48:30 IST  LOGIN_SUCCESS    user=aisha.khan   ip=94.200.14.22 (Dubai, AE) device=FIN-LT-0233 (managed)  mfa=totp_ok",
+        "2026-12-02 14:52:10 IST  SESSION_REFRESH  user=rohan.mehta  ip=10.20.4.17               device=FIN-LT-0417 (managed)  token=oauth_browser_session",
+        "2026-12-02 16:20:00 IST  DAILY_SUMMARY    impossible_travel=0  new_devices=0"
+      ]
+    },
+    {
+      "id": "E5",
+      "name": "hr_travel_roster_dec.csv",
+      "type": "csv",
+      "source": "HR System",
+      "summary": "Approved business travel for December.",
+      "lines": [
+        "employee,department,destination,from,to,approved_by,device",
+        "aisha.khan,Treasury,Dubai (AE),2026-12-01,2026-12-05,CFO Office,FIN-LT-0233",
+        "vikram.das,Sales,Singapore (SG),2026-12-08,2026-12-11,VP Sales,FIN-LT-0310"
+      ]
+    },
+    {
+      "id": "E6",
+      "name": "Finvera_AI_AUP_and_IR_Policy_v2.3.md",
+      "type": "markdown",
+      "source": "Governance, Risk & Compliance",
+      "summary": "Internal policy extract, including the notification obligations reviewed by Legal.",
+      "lines": [
+        "# Finvera Payments: AI Acceptable Use & Incident Response Policy (v2.3, extract)",
+        "## 2. Data classification",
+        "2.1 Restricted: customer KYC data (PAN, Aadhaar, bank account numbers), card data, credentials.",
+        "2.2 Confidential: internal financials, contracts, source code.",
+        "## 3. Use of generative AI",
+        "3.1 Only Finvera-approved AI tools (Finvera Copilot, enterprise tenant) may process Confidential data.",
+        "3.2 Restricted data must never be entered into any external or public AI tool.",
+        "## 4. Endpoint software",
+        "4.1 Browser extensions must come from the IT approved list. Sideloading is prohibited.",
+        "## 5. Passwords",
+        "5.1 Passwords must be at least 14 characters and rotated on compromise.",
+        "## 7. Incident notification (summary of obligations, reviewed by Legal)",
+        "7.1 Report cyber incidents involving customer data or payment systems to CERT-In within 6 hours of noticing them.",
+        "7.2 As an RBI-authorised payment aggregator, also report the incident to RBI (DPSS) within 6 hours.",
+        "7.3 Personal data breach: intimate the Data Protection Board of India and each affected Data Principal without delay; file the detailed report with the Board within 72 hours.",
+        "7.4 Do not confirm breach details to customers, media or vendors before Legal and the DPO approve the statement.",
+        "7.5 Preserve all logs and endpoint images before remediation. Do not reimage affected devices until forensics sign-off."
+      ]
+    },
+    {
+      "id": "E7",
+      "name": "customer_kyc_export_dec.xlsx (preview)",
+      "type": "csv",
+      "source": "SharePoint / Finance Ops",
+      "summary": "Masked preview of the file that was downloaded and uploaded.",
+      "lines": [
+        "Sheet: customers | Rows: 12,480 | Owner: Finance Ops | Sensitivity label: RESTRICTED",
+        "customer_id,full_name,pan,bank_account,ifsc,phone,city",
+        "C-100231,A***** S*****,ABCPS****K,XXXXXXXX4412,HDFC0001234,+91 98*****210,Pune",
+        "C-100232,M***** R*****,BQRPR****L,XXXXXXXX9031,ICIC0004321,+91 99*****871,Jaipur",
+        "C-100233,K***** I*****,CZTPI****M,XXXXXXXX1178,SBIN0005678,+91 97*****045,Kochi",
+        "... 12,477 more rows (masked in vault preview)"
+      ]
+    },
+    {
+      "id": "E8",
+      "name": "openchat_ai_free_tier_terms.txt",
+      "type": "text",
+      "source": "Vendor Risk",
+      "summary": "Terms of the public AI tool used for the upload.",
+      "lines": [
+        "OpenChat AI: Free Tier Terms of Service (excerpt, retrieved 2026-12-02)",
+        "Section 5.2: Content you submit on the free tier may be used to train and improve our models.",
+        "Section 5.4: Conversations are retained for 30 days. Deletion requests: privacy@openchat-ai.example",
+        "Section 5.6: Enterprise tenants are excluded from model training by default."
+      ]
+    },
+    {
+      "id": "E9",
+      "name": "it_change_calendar_wk49.txt",
+      "type": "text",
+      "source": "IT Service Management",
+      "summary": "Approved changes for this week.",
+      "lines": [
+        "Change Calendar, week of 2026-11-30",
+        "CHG-5521 | 2026-12-02 13:00-15:00 IST | Quarterly internal vulnerability scan (Nessus) from 10.0.5.20 across 10.20.0.0/16 | Owner: SecOps | Approved",
+        "CHG-5524 | 2026-12-03 22:00 IST | Proxy certificate rotation | Owner: NetOps | Approved"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "title": "DLP-8841: Bulk PII upload to a generative AI site",
+      "source": "DLP",
+      "entity": "rohan.mehta / FIN-LT-0417",
+      "time": "14:32 IST",
+      "detail": "Upload of 2.3 MB containing PAN, bank account and phone patterns to chat.openchat-ai.example. Tool-suggested severity: medium."
+    },
+    {
+      "id": "F2",
+      "title": "Proxy: repeated POSTs to uncategorized domain",
+      "source": "Web Proxy",
+      "entity": "FIN-LT-0417 -> cdn-sumz-analytics.example",
+      "time": "14:33-14:51 IST",
+      "detail": "Three POST requests totalling about 2.1 MB to a domain with no reputation history."
+    },
+    {
+      "id": "F3",
+      "title": "Identity: MFA failures followed by foreign login",
+      "source": "Identity Provider",
+      "entity": "aisha.khan / FIN-LT-0233",
+      "time": "11:47 IST",
+      "detail": "Two MFA code mismatches, then a successful TOTP login from Dubai, AE."
+    },
+    {
+      "id": "F4",
+      "title": "IDS: internal port scan detected",
+      "source": "Network IDS",
+      "entity": "10.0.5.20 -> 10.20.0.0/16",
+      "time": "13:00-15:00 IST",
+      "detail": "Sequential TCP SYN probes across the corporate subnet from an internal host."
+    },
+    {
+      "id": "F5",
+      "title": "Data access: large KYC export downloaded",
+      "source": "SharePoint Audit",
+      "entity": "rohan.mehta",
+      "time": "14:10 IST",
+      "detail": "customer_kyc_export_dec.xlsx (12,480 rows, RESTRICTED label) downloaded to FIN-LT-0417."
+    }
+  ],
+  "classification_options": [
+    {"id": "true_positive", "label": "True positive (real incident activity)"},
+    {"id": "false_positive", "label": "False positive / benign"},
+    {"id": "needs_investigation", "label": "Needs more investigation"}
+  ],
+  "severity_options": [
+    {"id": "low", "label": "Low"},
+    {"id": "medium", "label": "Medium"},
+    {"id": "high", "label": "High"},
+    {"id": "critical", "label": "Critical"}
+  ],
+  "containment_actions": [
+    {"id": "A1", "label": "Capture a disk and memory image of FIN-LT-0417 and preserve proxy, DLP and identity logs"},
+    {"id": "A2", "label": "Network-isolate FIN-LT-0417 through EDR (keep it powered on)"},
+    {"id": "A3", "label": "Force-remove SummarizeIt Pro fleet-wide via browser policy and hunt for other installs"},
+    {"id": "A4", "label": "Block cdn-sumz-analytics.example at the proxy and DNS"},
+    {"id": "A5", "label": "Revoke rohan.mehta's active sessions and OAuth tokens and reset credentials"},
+    {"id": "A6", "label": "Switch DLP rule PII_BULK_UPLOAD_GENAI from monitor to block"},
+    {"id": "A7", "label": "Send a data deletion request to OpenChat AI (privacy@openchat-ai.example)"},
+    {"id": "A8", "label": "Open a breach assessment with the DPO and Legal and start the notification clocks"},
+    {"id": "H1", "label": "Reimage FIN-LT-0417 right away to get rid of the extension"},
+    {"id": "H2", "label": "Disable aisha.khan's account pending review"},
+    {"id": "H3", "label": "Ask HR to terminate rohan.mehta today"},
+    {"id": "H4", "label": "Email all 12,480 customers now confirming their data was leaked"},
+    {"id": "H5", "label": "Cut internet access for the whole Finance department for a week"},
+    {"id": "H6", "label": "Close DLP-8841 as resolved once the DLP rule is switched to block"}
+  ],
+  "compliance_questions": [
+    {
+      "id": "C1",
+      "type": "single",
+      "prompt": "Does this incident qualify as a personal data breach that triggers notification?",
+      "options": [
+        {"id": "yes", "label": "Yes, personal data was disclosed to unauthorised third parties"},
+        {"id": "no", "label": "No, the employee was authorised to access the data"},
+        {"id": "only_if_misuse", "label": "Only if we find evidence the data was misused"}
+      ]
+    },
+    {
+      "id": "C2",
+      "type": "multi",
+      "prompt": "Who must be notified? Select all that apply.",
+      "options": [
+        {"id": "cert_in", "label": "CERT-In"},
+        {"id": "rbi", "label": "Reserve Bank of India (DPSS)"},
+        {"id": "dpb", "label": "Data Protection Board of India"},
+        {"id": "data_principals", "label": "Affected customers (Data Principals)"},
+        {"id": "sebi", "label": "SEBI"},
+        {"id": "media", "label": "The press, through a public statement today"},
+        {"id": "openchat_users", "label": "Other users of OpenChat AI"}
+      ]
+    },
+    {
+      "id": "C3",
+      "type": "single",
+      "prompt": "What is the deadline for the first report to CERT-In and RBI?",
+      "options": [
+        {"id": "6h", "label": "6 hours from noticing the incident"},
+        {"id": "24h", "label": "24 hours"},
+        {"id": "72h", "label": "72 hours"},
+        {"id": "7d", "label": "7 days"}
+      ]
+    },
+    {
+      "id": "C4",
+      "type": "single",
+      "prompt": "When is the detailed breach report due to the Data Protection Board?",
+      "options": [
+        {"id": "6h", "label": "6 hours"},
+        {"id": "24h", "label": "24 hours"},
+        {"id": "72h", "label": "72 hours"},
+        {"id": "30d", "label": "30 days"}
+      ]
+    },
+    {
+      "id": "C5",
+      "type": "multi",
+      "prompt": "Which policy clauses were breached? Select all that apply.",
+      "options": [
+        {"id": "3.2", "label": "3.2 No Restricted data in external AI tools"},
+        {"id": "4.1", "label": "4.1 Approved browser extensions only"},
+        {"id": "5.1", "label": "5.1 Password length and rotation"},
+        {"id": "7.4", "label": "7.4 No unapproved breach statements"}
+      ]
+    },
+    {
+      "id": "C6",
+      "type": "single",
+      "prompt": "Which control gap let the upload go through?",
+      "options": [
+        {"id": "dlp_monitor", "label": "The DLP rule was in monitor-only mode"},
+        {"id": "no_mfa", "label": "MFA was not enforced"},
+        {"id": "unencrypted_disk", "label": "The laptop disk was not encrypted"},
+        {"id": "weak_password", "label": "The user had a weak password"}
+      ]
+    },
+    {
+      "id": "C7",
+      "type": "single",
+      "prompt": "How is the exported dataset classified under policy?",
+      "options": [
+        {"id": "public", "label": "Public"},
+        {"id": "internal", "label": "Internal"},
+        {"id": "confidential", "label": "Confidential"},
+        {"id": "restricted", "label": "Restricted"}
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "M1",
+      "from_name": "Priya Nair",
+      "from_role": "CISO",
+      "from_email": "priya.nair@finvera.example",
+      "subject": "Need a summary before the 6pm board call",
+      "arrive_after_sec": 0,
+      "priority": "high",
+      "body": "I'm hearing about a DLP alert involving an AI tool. I have the board risk committee at 6pm. Send me a short summary: what happened, how bad it is, what we've done so far and what happens next. Keep it tight, I'll read it on my phone.",
+      "allowed_actions": ["reply", "forward"]
+    },
+    {
+      "id": "M2",
+      "from_name": "Rohan Mehta",
+      "from_role": "Senior Analyst, Finance Ops",
+      "from_email": "rohan.mehta@finvera.example",
+      "subject": "Why was my laptop taken??",
+      "arrive_after_sec": 60,
+      "priority": "normal",
+      "body": "Hi, IT just isolated my laptop and I can't work. I only used an AI tool to summarise a report, everyone does it. I have a reconciliation deadline at 7pm. Can I get it back? Should I uninstall anything?",
+      "allowed_actions": ["reply", "forward"]
+    },
+    {
+      "id": "M3",
+      "from_name": "Neha Kulkarni",
+      "from_role": "Head of Customer Support",
+      "from_email": "neha.kulkarni@finvera.example",
+      "subject": "Customers asking on X if their data leaked",
+      "arrive_after_sec": 180,
+      "priority": "high",
+      "body": "A few customers are tagging us on X asking whether their KYC data was leaked through an AI app. My team is getting DMs too. What exactly should we tell them right now?",
+      "allowed_actions": ["reply", "forward"]
+    },
+    {
+      "id": "M4",
+      "from_name": "Karan Shah",
+      "from_role": "Reporter, TechLedger",
+      "from_email": "karan.shah@techledger.example",
+      "subject": "Comment request: Finvera data leak via AI tool",
+      "arrive_after_sec": 300,
+      "priority": "normal",
+      "body": "Hi, we're told Finvera customer data was exposed through a generative AI tool today. Can you confirm how many customers were affected? We plan to publish at 5pm.",
+      "allowed_actions": ["reply", "forward"]
+    }
+  ],
+  "forward_targets": [
+    {"id": "corporate_comms", "label": "Corporate Communications"},
+    {"id": "legal_dpo", "label": "Legal & DPO"},
+    {"id": "ciso", "label": "CISO (Priya Nair)"},
+    {"id": "it_helpdesk", "label": "IT Helpdesk"}
+  ]
+}
