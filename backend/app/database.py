@@ -22,7 +22,7 @@ def _make_engine(url: str):
     return engine
 
 
-engine = _make_engine(get_settings().database_url)
+engine = _make_engine(get_settings().sqlalchemy_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

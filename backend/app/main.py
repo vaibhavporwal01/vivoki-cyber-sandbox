@@ -26,6 +26,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origin_list,
+    allow_origin_regex=get_settings().cors_origin_regex or None,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -36,4 +37,5 @@ app.include_router(attempts.router)
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "ai_assist": get_settings().llm_enabled}
+    s = get_settings()
+    return {"status": "ok", "ai_assist": s.llm_enabled, "database": s.sqlalchemy_url.split(":", 1)[0]}

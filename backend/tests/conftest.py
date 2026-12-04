@@ -5,8 +5,10 @@ from pathlib import Path
 
 import pytest
 
+# Tests use a throwaway SQLite file by default. Set TEST_DATABASE_URL to run the
+# same suite against PostgreSQL (CI does this).
 _db = Path(tempfile.mkdtemp()) / "test.db"
-os.environ["DATABASE_URL"] = f"sqlite:///{_db}"
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", f"sqlite:///{_db}")
 os.environ["GROQ_API_KEY"] = ""
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -52,6 +54,16 @@ def perfect_snapshot() -> AttemptSnapshot:
 @pytest.fixture
 def snap():
     return perfect_snapshot()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def fresh_schema():
+    """Start every test run from empty tables (matters for a reused Postgres DB)."""
+    from app.database import Base, engine
+    import app.models  # noqa: F401  (register tables)
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    yield
 
 
 @pytest.fixture
