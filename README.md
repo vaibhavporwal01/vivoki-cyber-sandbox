@@ -6,7 +6,9 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)
 
-**Live demo:** _LIVE_URL_ · **API docs:** _API_URL_/docs
+**Live demo:** [vivoki-cyber-sandbox.vercel.app](https://vivoki-cyber-sandbox.vercel.app) · **API docs:** [vivoki-sandbox-api.onrender.com/docs](https://vivoki-sandbox-api.onrender.com/docs)
+
+> The API runs on Render's free tier and sleeps after 15 minutes idle, so the first load can take about 50 seconds.
 
 
 An interactive skills-assessment sandbox for Vivoki's **Cybersecurity & Compliance** pillar. The candidate works a live incident inside a SOC-style workspace instead of answering a quiz. Every action is stored, and three skills are scored with a transparent, rule-based rubric.

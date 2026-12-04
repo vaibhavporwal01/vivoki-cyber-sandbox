@@ -22,9 +22,33 @@ export default function Landing() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
+  const [waking, setWaking] = useState(false);
 
   useEffect(() => {
-    api.scenario().then(setS).catch(() => setErr(`Can't reach the API at ${API_URL}. Start the backend first.`));
+    // The hosted API (Render free tier) sleeps when idle and needs ~50s to wake.
+    // Show a notice if it is slow, and retry a few times before giving up.
+    let cancelled = false;
+    const slow = setTimeout(() => !cancelled && setWaking(true), 3000);
+    const load = async (attempt: number): Promise<void> => {
+      try {
+        const data = await api.scenario();
+        if (!cancelled) setS(data);
+      } catch {
+        if (attempt < 4 && !cancelled) {
+          await new Promise((r) => setTimeout(r, 5000));
+          return load(attempt + 1);
+        }
+        if (!cancelled) setErr(`Can't reach the API at ${API_URL}. Start the backend first.`);
+      } finally {
+        clearTimeout(slow);
+        if (!cancelled) setWaking(false);
+      }
+    };
+    void load(1);
+    return () => {
+      cancelled = true;
+      clearTimeout(slow);
+    };
   }, []);
 
   async function start(e: React.FormEvent) {
@@ -46,6 +70,17 @@ export default function Landing() {
         <Brand />
         <Link href="/rubric" className="btn btn-ghost">How scoring works</Link>
       </header>
+
+      {waking && !s && (
+        <div className="mx-auto mt-8 flex max-w-2xl items-start gap-3 rounded-xl border border-signal-dim bg-[#f3f8ff] px-5 py-4 text-sm text-ink-300">
+          <span className="mt-1 h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-signal" />
+          <div>
+            <div className="font-semibold text-ink-100">Waking up the server...</div>
+            The API is hosted on Render&apos;s free tier, which sleeps after 15 minutes without traffic.
+            The first load can take up to about 50 seconds. After that, everything responds instantly.
+          </div>
+        </div>
+      )}
 
       <section className="mx-auto mt-14 max-w-3xl text-center">
         <span className="kicker">{s?.pillar ?? "Cybersecurity & Compliance"} Simulation</span>
